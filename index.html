@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Receive ASN</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+    href="https://fonts.googleapis.com/css2?family=K2D:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+    />
+    <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="app-header">
+        <div>
+          <h1>Receive ASN</h1>
+          <p class="subtitle">บันทึกและติดตามเอกสาร ASN เข้าระบบ</p>
+        </div>
+        <div class="badge">Front-end on GitHub • Back-end on GAS</div>
+      </header>
+
+      <!-- กล่องข้อความแจ้งเตือน -->
+      <div id="status" class="status hidden"></div>
+
+      <main class="app-main">
+        <!-- ฟอร์มบันทึก ASN -->
+        <section class="card form-section">
+          <div class="card-header">
+            <h2>ฟอร์มบันทึก ASN</h2>
+            <p>กรอกข้อมูลแล้วกด “บันทึก” ระบบจะสร้าง RecId ให้อัตโนมัติ</p>
+          </div>
+
+          <form id="asnForm" enctype="multipart/form-data">
+            <div class="form-grid">
+              <!-- RecId -->
+              <div class="field">
+                <label for="RecId">RecId</label>
+                <input
+                  type="text"
+                  id="RecId"
+                  name="RecId"
+                  placeholder="สร้างอัตโนมัติเมื่อบันทึกใหม่"
+                  readonly
+                />
+                <small class="hint">ถ้าเป็นการแก้ไข ระบบจะแสดง RecId เดิม</small>
+              </div>
+
+              <!-- Name -->
+              <div class="field">
+                <label for="name">ชื่อเอกสาร / Reference<span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="name"
+                  name="name"
+                  required
+                  autocomplete="off"
+                />
+              </div>
+
+              <!-- Supplier Name -->
+              <div class="field">
+                <label for="supplierName">Supplier Name<span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="supplierName"
+                  name="supplierName"
+                  required
+                  autocomplete="off"
+                />
+              </div>
+
+              <!-- Date -->
+              <div class="field">
+                <label for="dateOfBirth">วันที่เอกสาร</label>
+                <input
+                  type="date"
+                  id="dateOfBirth"
+                  name="dateOfBirth"
+                />
+              </div>
+
+              <!-- Requester -->
+              <div class="field">
+                <label for="requester">ผู้ขอรับของ / Requester</label>
+                <input
+                  type="text"
+                  id="requester"
+                  name="requester"
+                  autocomplete="off"
+                />
+              </div>
+
+              <!-- Country / สาขา / Location -->
+              <div class="field">
+                <label for="country">สาขา / Location</label>
+                <input
+                  type="text"
+                  id="country"
+                  name="country"
+                  autocomplete="off"
+                />
+              </div>
+
+              <!-- File upload -->
+              <div class="field">
+                <label for="myFile">แนบไฟล์ ASN (PDF / รูปภาพ)</label>
+                <input
+                  type="file"
+                  id="myFile"
+                  name="myFile"
+                  class="file-input"
+                  accept="application/pdf,image/*"
+                />
+                    <label for="myFile" class="file-btn">
+                        <i class="fa-solid fa-paperclip"></i>
+                        <span>แนบไฟล์ ASN</span>
+                    </label>
+                    <span id="file-name" class="file-name">ไม่ได้เลือกไฟล์ใด</span>
+              </div>
+
+              <!-- Employee -->
+              <div class="field">
+                <label for="employee">ผู้รับผิดชอบ / Employee</label>
+                <input
+                  type="text"
+                  id="employee"
+                  name="employee"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn primary" id="btnSave">
+                💾 บันทึก
+              </button>
+
+              <button
+                type="button"
+                class="btn secondary"
+                id="btnClear"
+              >
+                🧹 ล้างฟอร์ม
+              </button>
+
+              <button
+                type="button"
+                class="btn danger"
+                id="btnDelete"
+                disabled
+              >
+                🗑️ ลบรายการ
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ตารางแสดงรายการล่าสุด -->
+        <section class="card table-section">
+          <div class="card-header table-header">
+            <div>
+              <h2>รายการ ASN ล่าสุด</h2>
+              <p>ดึงจาก Google Sheets ผ่าน Google Apps Script</p>
+            </div>
+            <div class="search-box">
+              <input
+                type="text"
+                id="searchId"
+                class="search-input"
+                placeholder="ค้นหา RecId เช่น CRC241100001"
+              />
+              <button type="button" class="btn small" id="btnSearch">
+                🔍 ค้นหา
+              </button>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>RecId</th>
+                  <th>ชื่อเอกสาร</th>
+                  <th>Supplier</th>
+                  <th>วันที่เอกสาร</th>
+                  <th>Requester</th>
+                  <th>Location</th>
+                  <th>Employee</th>
+                  <th>ไฟล์</th>
+                  <th>จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody">
+                <tr>
+                  <td colspan="10" class="empty-row">
+                    กำลังโหลดข้อมูล...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+
+  </body>
+</html>
